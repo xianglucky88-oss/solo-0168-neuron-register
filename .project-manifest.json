@@ -1,0 +1,425 @@
+{
+  "name": "Neuron Register",
+  "project_shape": "library",
+  "modules": [
+    {
+      "id": "activation",
+      "responsibility": "定义支持的激活",
+      "paths": [
+        "src/activation.js"
+      ]
+    },
+    {
+      "id": "tensor",
+      "responsibility": "校验张量的数值和尺寸",
+      "paths": [
+        "src/tensor.js"
+      ]
+    },
+    {
+      "id": "layer",
+      "responsibility": "规范单层系数",
+      "paths": [
+        "src/layer.js"
+      ]
+    },
+    {
+      "id": "network",
+      "responsibility": "按层宽编译网络",
+      "paths": [
+        "src/network.js"
+      ]
+    },
+    {
+      "id": "evaluate-layer",
+      "responsibility": "计算一层前向的仿射与激活",
+      "paths": [
+        "src/evaluate-layer.js"
+      ]
+    },
+    {
+      "id": "forward",
+      "responsibility": "执行全网络前向",
+      "paths": [
+        "src/forward.js"
+      ]
+    },
+    {
+      "id": "shape",
+      "responsibility": "确认模型架构兼容",
+      "paths": [
+        "src/shape.js"
+      ]
+    },
+    {
+      "id": "permutation",
+      "responsibility": "校验一一索引置换",
+      "paths": [
+        "src/permutation.js"
+      ]
+    },
+    {
+      "id": "order",
+      "responsibility": "构造初始隐藏坐标顺序",
+      "paths": [
+        "src/order.js"
+      ]
+    },
+    {
+      "id": "incoming",
+      "responsibility": "重排输入权重行和偏置",
+      "paths": [
+        "src/incoming.js"
+      ]
+    },
+    {
+      "id": "outgoing",
+      "responsibility": "重排下一层的输入列",
+      "paths": [
+        "src/outgoing.js"
+      ]
+    },
+    {
+      "id": "relabel",
+      "responsibility": "同步应用隐藏置换",
+      "paths": [
+        "src/relabel.js"
+      ]
+    },
+    {
+      "id": "signatures",
+      "responsibility": "提取隐藏单元连接特征",
+      "paths": [
+        "src/signatures.js"
+      ]
+    },
+    {
+      "id": "square-error",
+      "responsibility": "累计参数平方差",
+      "paths": [
+        "src/square-error.js"
+      ]
+    },
+    {
+      "id": "cost-table",
+      "responsibility": "构造连接特征的匹配费用",
+      "paths": [
+        "src/cost-table.js"
+      ]
+    },
+    {
+      "id": "slack",
+      "responsibility": "更新未访问列的松弛量",
+      "paths": [
+        "src/slack.js"
+      ]
+    },
+    {
+      "id": "dual",
+      "responsibility": "推进 Hungarian 对偶变量",
+      "paths": [
+        "src/dual.js"
+      ]
+    },
+    {
+      "id": "augment",
+      "responsibility": "沿增广链更新匹配",
+      "paths": [
+        "src/augment.js"
+      ]
+    },
+    {
+      "id": "hungarian",
+      "responsibility": "求层内一对一最小费用匹配",
+      "paths": [
+        "src/hungarian.js"
+      ]
+    },
+    {
+      "id": "match",
+      "responsibility": "由连接特征求匹配映射",
+      "paths": [
+        "src/match.js"
+      ]
+    },
+    {
+      "id": "disparity",
+      "responsibility": "计算全网络参数差",
+      "paths": [
+        "src/disparity.js"
+      ]
+    },
+    {
+      "id": "sweep",
+      "responsibility": "做一次分层坐标更新",
+      "paths": [
+        "src/sweep.js"
+      ]
+    },
+    {
+      "id": "align",
+      "responsibility": "管理坐标对齐与停止条件",
+      "paths": [
+        "src/align.js"
+      ]
+    },
+    {
+      "id": "interpolate",
+      "responsibility": "构造定比例权重插值",
+      "paths": [
+        "src/interpolate.js"
+      ]
+    },
+    {
+      "id": "probes",
+      "responsibility": "比较指定输入上的预测差",
+      "paths": [
+        "src/probes.js"
+      ]
+    },
+    {
+      "id": "loss",
+      "responsibility": "汇总样本均方损失",
+      "paths": [
+        "src/loss.js"
+      ]
+    },
+    {
+      "id": "curve",
+      "responsibility": "生成指定比例的损失测量",
+      "paths": [
+        "src/curve.js"
+      ]
+    },
+    {
+      "id": "barrier",
+      "responsibility": "相对端点连线测量损失屏障",
+      "paths": [
+        "src/barrier.js"
+      ]
+    },
+    {
+      "id": "merge",
+      "responsibility": "比较重排前后的模型混合",
+      "paths": [
+        "src/merge.js"
+      ]
+    },
+    {
+      "id": "index",
+      "responsibility": "暴露对外入口",
+      "paths": [
+        "src/index.js"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "inference",
+      "name": "稠密网络前向",
+      "entry": "node examples/workflows.js inference",
+      "api": "forward",
+      "module_ids": [
+        "network",
+        "forward",
+        "evaluate-layer",
+        "activation"
+      ],
+      "steps": [
+        "通过 forward 执行稠密网络前向",
+        "核对结果：输出固定顺序的预测向量"
+      ],
+      "success": "输出固定顺序的预测向量",
+      "failure": "错误输入维度拒绝",
+      "verification": "运行示例核对输出固定顺序的预测向量；错误输入维度拒绝。"
+    },
+    {
+      "id": "permutation",
+      "name": "隐藏坐标重排",
+      "entry": "node examples/workflows.js permutation",
+      "api": "relabel",
+      "module_ids": [
+        "relabel",
+        "permutation",
+        "incoming",
+        "outgoing",
+        "network"
+      ],
+      "steps": [
+        "通过 relabel 执行隐藏坐标重排",
+        "核对结果：同步重排两层权重和偏置"
+      ],
+      "success": "同步重排两层权重和偏置",
+      "failure": "重复索引拒绝",
+      "verification": "运行示例核对同步重排两层权重和偏置；重复索引拒绝。"
+    },
+    {
+      "id": "matching",
+      "name": "隐藏单元匹配",
+      "entry": "node examples/workflows.js matching",
+      "api": "align",
+      "module_ids": [
+        "align",
+        "sweep",
+        "match",
+        "signatures",
+        "hungarian"
+      ],
+      "steps": [
+        "通过 align 执行隐藏单元匹配",
+        "核对结果：输出降低权重差异的对应关系"
+      ],
+      "success": "输出降低权重差异的对应关系",
+      "failure": "架构不匹配拒绝",
+      "verification": "运行示例核对输出降低权重差异的对应关系；架构不匹配拒绝。"
+    },
+    {
+      "id": "objective",
+      "name": "参数距离",
+      "entry": "node examples/workflows.js objective",
+      "api": "disparity",
+      "module_ids": [
+        "disparity",
+        "square-error",
+        "shape",
+        "align"
+      ],
+      "steps": [
+        "通过 disparity 执行参数距离",
+        "核对结果：计算兼容网络的参数平方差"
+      ],
+      "success": "计算兼容网络的参数平方差",
+      "failure": "维数或激活不匹配拒绝",
+      "verification": "运行示例核对计算兼容网络的参数平方差；维数或激活不匹配拒绝。"
+    },
+    {
+      "id": "interpolate",
+      "name": "权重插值",
+      "entry": "node examples/workflows.js interpolate",
+      "api": "interpolate",
+      "module_ids": [
+        "interpolate",
+        "shape",
+        "network",
+        "forward"
+      ],
+      "steps": [
+        "通过 interpolate 执行权重插值",
+        "核对结果：产生共享架构的中间模型"
+      ],
+      "success": "产生共享架构的中间模型",
+      "failure": "插值比例越界拒绝",
+      "verification": "运行示例核对产生共享架构的中间模型；插值比例越界拒绝。"
+    },
+    {
+      "id": "probe",
+      "name": "前向差异探针",
+      "entry": "node examples/workflows.js probe",
+      "api": "probeGap",
+      "module_ids": [
+        "probes",
+        "shape",
+        "forward",
+        "evaluate-layer"
+      ],
+      "steps": [
+        "通过 probeGap 执行前向差异探针",
+        "核对结果：检测同样输入的最大预测差"
+      ],
+      "success": "检测同样输入的最大预测差",
+      "failure": "空探针集拒绝",
+      "verification": "运行示例核对检测同样输入的最大预测差；空探针集拒绝。"
+    },
+    {
+      "id": "loss",
+      "name": "样本目标损失",
+      "entry": "node examples/workflows.js loss",
+      "api": "averageLoss",
+      "module_ids": [
+        "loss",
+        "forward",
+        "square-error",
+        "tensor"
+      ],
+      "steps": [
+        "通过 averageLoss 执行样本目标损失",
+        "核对结果：比较真实目标与输出的平均平方损失"
+      ],
+      "success": "比较真实目标与输出的平均平方损失",
+      "failure": "空样本集拒绝",
+      "verification": "运行示例核对比较真实目标与输出的平均平方损失；空样本集拒绝。"
+    },
+    {
+      "id": "curve",
+      "name": "插值损失曲线",
+      "entry": "node examples/workflows.js curve",
+      "api": "curve",
+      "module_ids": [
+        "curve",
+        "interpolate",
+        "loss",
+        "forward"
+      ],
+      "steps": [
+        "通过 curve 执行插值损失曲线",
+        "核对结果：在指定比例得到沿途损失"
+      ],
+      "success": "在指定比例得到沿途损失",
+      "failure": "比例无效时报错",
+      "verification": "运行示例核对在指定比例得到沿途损失；比例无效时报错。"
+    },
+    {
+      "id": "barrier",
+      "name": "损失屏障",
+      "entry": "node examples/workflows.js barrier",
+      "api": "barrier",
+      "module_ids": [
+        "barrier",
+        "curve",
+        "interpolate",
+        "loss"
+      ],
+      "steps": [
+        "通过 barrier 执行损失屏障",
+        "核对结果：给出相对端点直线的最大超额损失"
+      ],
+      "success": "给出相对端点直线的最大超额损失",
+      "failure": "缺少任一端点拒绝",
+      "verification": "运行示例核对给出相对端点直线的最大超额损失；缺少任一端点拒绝。"
+    },
+    {
+      "id": "merge",
+      "name": "模型合并研究",
+      "entry": "node examples/workflows.js merge",
+      "api": "mergeStudy",
+      "module_ids": [
+        "merge",
+        "align",
+        "probes",
+        "curve",
+        "barrier"
+      ],
+      "steps": [
+        "通过 mergeStudy 执行模型合并研究",
+        "核对结果：对比对齐前后的屏障并产出中点模型"
+      ],
+      "success": "对比对齐前后的屏障并产出中点模型",
+      "failure": "输入架构或采样不匹配拒绝",
+      "verification": "运行示例核对对比对齐前后的屏障并产出中点模型；输入架构或采样不匹配拒绝。"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "稠密前向",
+      "入边行重排",
+      "出边列重排",
+      "连接特征构造",
+      "层费用矩阵",
+      "Hungarian 对偶更新",
+      "块坐标下降",
+      "权重插值",
+      "预测探针",
+      "端点连线屏障"
+    ]
+  }
+}

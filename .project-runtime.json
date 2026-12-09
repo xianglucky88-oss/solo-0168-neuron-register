@@ -1,0 +1,52 @@
+{
+  "language": "JavaScript",
+  "platform": "Node.js 20+",
+  "project_shape": "library",
+  "source_extensions": [
+    ".js"
+  ],
+  "testing": "deferred",
+  "build_command": "npm run build",
+  "workflow_checks": [
+    {
+      "workflow_id": "inference",
+      "command": "node examples/workflows.js inference"
+    },
+    {
+      "workflow_id": "permutation",
+      "command": "node examples/workflows.js permutation"
+    },
+    {
+      "workflow_id": "matching",
+      "command": "node examples/workflows.js matching"
+    },
+    {
+      "workflow_id": "objective",
+      "command": "node examples/workflows.js objective"
+    },
+    {
+      "workflow_id": "interpolate",
+      "command": "node examples/workflows.js interpolate"
+    },
+    {
+      "workflow_id": "probe",
+      "command": "node examples/workflows.js probe"
+    },
+    {
+      "workflow_id": "loss",
+      "command": "node examples/workflows.js loss"
+    },
+    {
+      "workflow_id": "curve",
+      "command": "node examples/workflows.js curve"
+    },
+    {
+      "workflow_id": "barrier",
+      "command": "node examples/workflows.js barrier"
+    },
+    {
+      "workflow_id": "merge",
+      "command": "node examples/workflows.js merge"
+    }
+  ]
+}
