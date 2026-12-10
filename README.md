@@ -12,6 +12,8 @@
 npm run build
 npm run example
 node examples/workflows.js inference
+node examples/workflows.js station
+npm test
 ```
 
-`src/index.js` 为公共 ES module 入口，`examples/workflows.js` 包含完整调用示例，`.project-runtime.json` 列出可独立运行的工作流。输入约束及模块职责见 [PROJECT_SPEC.md](PROJECT_SPEC.md)。
+`station` 工作流演示分站预测差分析、置信幅度、候选组单独停用、集中复核一致性与切换看板的撤销/恢复。`src/index.js` 为公共 ES module 入口，`examples/workflows.js` 包含完整调用示例，`.project-runtime.json` 列出可独立运行的工作流。输入约束及模块职责见 [PROJECT_SPEC.md](PROJECT_SPEC.md)。

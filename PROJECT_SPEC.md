@@ -50,6 +50,17 @@
 
 `mergeStudy` 的示例命令是 `node examples/workflows.js merge`。对比对齐前后的屏障并产出中点模型。输入架构或采样不匹配拒绝。
 
+### 分站预测差与切换上线
+
+`analyzeStationDifferences` 的示例命令是 `node examples/workflows.js station`（别名 `station-analysis`、`rollout`）。两套输入输出兼容的仿射与 ReLU 模型共享同一批探针；同一探针的特征可按 `stations` 分到不同站点，每个特征随同一个在给定矩形内均匀分布的二维扰动 `u` 仿射变化（`x_j(u)=base_j+B_j·u`）。
+
+- 报告在指定 `confidence` 下给出覆盖整批（同一扰动下所有探针、所有输出坐标的 `|新-旧|` 最大值）所需的最小幅度 `amplitude`：分段线性胞分解加多边形面积反解的精确分位；含非分段线性激活或胞数过大时退化为确定性分层网格分位。
+- 现场确认读数带 `tolerance`，与仿射轨迹共同把扰动限制为可行多边形 `F`。仅当 `F` 在原矩形分布下面积概率为正（`basis:true`）时，报告才有置信结论（否则 `amplitude:null`、决定为 `insufficient-basis`）和上线依据。
+- 给定 `cap` 不足时，`candidateGroups` 给出每个候选组单独停用（其探针改走旧模型，残差在组外探针上重算）后的幅度与 `sufficient` 标记，`soloSufficient` 列出单独停用即可达标的组。
+- `decision` 给出复核后的切换决定：全量达标 `full-new`；仅某组单停达标 `partial-switch` 并在 `deactivate` 中指定该组；均不达标 `no-qualifying-group`；无依据 `insufficient-basis`。
+- `createSwitchBoard` 让在线预测遵守决定：`confirm(report)`（复核+确认）后 `predict` 对停用组路由旧模型、其余路由新模型；`receiveReport` 发现新回报使现行方案失去达标依据时立即撤销为 `old-only`，全部新请求恢复旧模型；后续切换必须重新 `review`/`approve`。
+- `centralReview` 与 `reconcileReports` 把分站协同报告和集中重算的规范字段逐项核对；`createHoldingEnd` 把原始特征（`rawProbes`）和逐条探针预测（`probePredictions`）留在持有端，报告只含聚合结论。错误维度、空探针集、非法置信/矩形/上限与不兼容输入一律 `RangeError`。
+
 ## 源码职责
 
 - `src/activation.js` 定义支持的激活。
@@ -81,4 +92,11 @@
 - `src/curve.js` 生成指定比例的损失测量。
 - `src/barrier.js` 相对端点连线测量损失屏障。
 - `src/merge.js` 比较重排前后的模型混合。
+- `src/geometry.js` 二维矩形规范化、多边形半平面裁剪、面积/重心与确定性分位、网格与种子采样。
+- `src/reading-region.js` 规范探针仿射轨迹与带容差读数，求读数共同允许的扰动区域及正概率门。
+- `src/coverage.js` 分段线性胞分解、整批预测差的置信幅度面积反解与网格回退。
+- `src/station-analysis.js` 拼装分站特征份额，产出差异报告、候选组单停分析与切换决定。
+- `src/reconcile.js` 分站报告与集中复核的字段一致性核对。
+- `src/switch-board.js` 复核/批准/新回报撤销的上线看板与按组路由预测。
+- `src/holding-end.js` 持有原始特征与逐条探针预测，切片发出站点份额并生成脱敏报告。
 - `src/index.js` 暴露对外入口。
