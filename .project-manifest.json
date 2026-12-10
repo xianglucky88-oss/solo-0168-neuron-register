@@ -206,6 +206,62 @@
       ]
     },
     {
+      "id": "jacobian",
+      "responsibility": "求单点前向值与其输入雅可比",
+      "paths": [
+        "src/jacobian.js"
+      ]
+    },
+    {
+      "id": "path",
+      "responsibility": "生成样本基线与输入连线上的点",
+      "paths": [
+        "src/path.js"
+      ]
+    },
+    {
+      "id": "breakpoints",
+      "responsibility": "求沿连线各 ReLU 的切换点及其并集",
+      "paths": [
+        "src/breakpoints.js"
+      ]
+    },
+    {
+      "id": "exact-sum",
+      "responsibility": "做不依赖顺序的精确浮点累加",
+      "paths": [
+        "src/exact-sum.js"
+      ]
+    },
+    {
+      "id": "analytic",
+      "responsibility": "闭式积分单格误差倒数与其一次矩",
+      "paths": [
+        "src/analytic.js"
+      ]
+    },
+    {
+      "id": "cells",
+      "responsibility": "汇总单格误差与逐特征分子的系数",
+      "paths": [
+        "src/cells.js"
+      ]
+    },
+    {
+      "id": "sample",
+      "responsibility": "校验样本、候选目标并确认或重开目标",
+      "paths": [
+        "src/sample.js"
+      ]
+    },
+    {
+      "id": "attribution",
+      "responsibility": "规划分格、分片、汇总与候选区间",
+      "paths": [
+        "src/attribution.js"
+      ]
+    },
+    {
       "id": "index",
       "responsibility": "暴露对外入口",
       "paths": [
@@ -406,6 +462,29 @@
       "success": "对比对齐前后的屏障并产出中点模型",
       "failure": "输入架构或采样不匹配拒绝",
       "verification": "运行示例核对对比对齐前后的屏障并产出中点模型；输入架构或采样不匹配拒绝。"
+    },
+    {
+      "id": "attribution",
+      "name": "分布式积分梯度归因",
+      "entry": "node examples/workflows.js attribution",
+      "api": "attribute",
+      "module_ids": [
+        "attribution",
+        "sample",
+        "cells",
+        "analytic",
+        "breakpoints",
+        "jacobian",
+        "path",
+        "exact-sum"
+      ],
+      "steps": [
+        "通过 attribute 执行分布式积分梯度归因",
+        "核对结果：整批误差变化按特征分摊，且与样本或特征分片无关"
+      ],
+      "success": "整批误差变化按特征分摊，且与样本或特征分片无关",
+      "failure": "非仿射或 ReLU 激活、空样本或无效候选拒绝",
+      "verification": "运行示例核对整批误差变化按特征分摊，且与样本或特征分片无关；非仿射或 ReLU 激活、空样本或无效候选拒绝。"
     }
   ],
   "complexity": {
@@ -419,7 +498,12 @@
       "块坐标下降",
       "权重插值",
       "预测探针",
-      "端点连线屏障"
+      "端点连线屏障",
+      "路径切换点分段",
+      "逐格闭式积分",
+      "精确浮点累加",
+      "分片汇总",
+      "候选区间枚举"
     ]
   }
 }

@@ -47,6 +47,10 @@
     {
       "workflow_id": "merge",
       "command": "node examples/workflows.js merge"
+    },
+    {
+      "workflow_id": "attribution",
+      "command": "node examples/workflows.js attribution"
     }
   ]
 }

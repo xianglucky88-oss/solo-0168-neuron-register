@@ -50,6 +50,10 @@
 
 `mergeStudy` 的示例命令是 `node examples/workflows.js merge`。对比对齐前后的屏障并产出中点模型。输入架构或采样不匹配拒绝。
 
+### 分布式积分梯度归因
+
+`attribute` 的示例命令是 `node examples/workflows.js attribution`。样本沿各自基线与当前输入的连线同步移动，按批次均方根误差的积分梯度，把整批误差变化分摊到各原始特征。`shard` 在持有端只根据本地样本与其候选目标算出每格系数，`combine` 把各片汇总；`range` 在目标尚未全部确认时给出每个特征当前仍可能的贡献区间，并标出方向是否已定。ReLU 在零处按未激活计，整批误差为零的区间不计贡献，非仿射或 ReLU 激活拒绝。样本或特征的分片方式不影响逐特征结果，目标收齐后与直接用实际目标集中计算逐位一致。
+
 ## 源码职责
 
 - `src/activation.js` 定义支持的激活。
@@ -81,4 +85,12 @@
 - `src/curve.js` 生成指定比例的损失测量。
 - `src/barrier.js` 相对端点连线测量损失屏障。
 - `src/merge.js` 比较重排前后的模型混合。
+- `src/jacobian.js` 求单点前向值与其输入雅可比。
+- `src/path.js` 生成样本基线与输入连线上的点。
+- `src/breakpoints.js` 求沿连线各 ReLU 的切换点及其并集。
+- `src/exact-sum.js` 做不依赖顺序的精确浮点累加。
+- `src/analytic.js` 闭式积分单格误差倒数与其一次矩。
+- `src/cells.js` 汇总单格误差与逐特征分子的系数。
+- `src/sample.js` 校验样本、候选目标并确认或重开目标。
+- `src/attribution.js` 规划分格、分片、汇总与候选区间。
 - `src/index.js` 暴露对外入口。

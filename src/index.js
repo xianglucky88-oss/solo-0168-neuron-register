@@ -9,3 +9,5 @@ export { curve } from './curve.js';
 export { barrier } from './barrier.js';
 export { mergeStudy } from './merge.js';
 export { averageLoss } from './loss.js';
+export { examples, confirm, propose, pending } from './sample.js';
+export { plan, mergePlan, shard, combine, range, attribute, lossAt, predictions } from './attribution.js';

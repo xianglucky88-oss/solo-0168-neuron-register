@@ -12,6 +12,7 @@
 npm run build
 npm run example
 node examples/workflows.js inference
+node examples/workflows.js attribution
 ```
 
 `src/index.js` 为公共 ES module 入口，`examples/workflows.js` 包含完整调用示例，`.project-runtime.json` 列出可独立运行的工作流。输入约束及模块职责见 [PROJECT_SPEC.md](PROJECT_SPEC.md)。

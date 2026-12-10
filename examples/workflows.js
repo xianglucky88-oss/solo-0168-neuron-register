@@ -77,6 +77,41 @@ const runs = {
     assert.deepEqual(result.midpoint, a);
     return { barriers: result.barriers, gap: result.gap };
   },
+  attribution() {
+    const batch = n.examples([
+      { baseline: [0.2, 0.1], input: [2.3, -1.1], candidates: [[1.2], [1.8]] },
+      { baseline: [-0.4, 0.5], input: [1.0, 1.4], target: b.layers.length ? n.forward(b, [1.0, 1.4]) : [0] },
+      { baseline: [0.3, -0.7], input: [-1.2, 0.8], candidates: [[0.5], [0.9]] },
+    ], a);
+    const cuts = n.plan(a, batch);
+    const whole = n.shard(a, batch, batch.length, { cuts });
+    const bySample = n.combine([
+      n.shard(a, batch.slice(0, 2), batch.length, { cuts, indices: [0, 1] }),
+      n.shard(a, batch.slice(2), batch.length, { cuts, indices: [2] }),
+    ]);
+    const byFeature = n.combine([
+      n.shard(a, batch, batch.length, { cuts, features: [0] }),
+      n.shard(a, batch, batch.length, { cuts, features: [1] }),
+    ]);
+    assert.deepEqual(bySample, n.combine([whole]));
+    assert.deepEqual(byFeature, n.combine([whole]));
+    const broadcast = n.mergePlan([n.plan(a, batch.slice(0, 2)), n.plan(a, batch.slice(2))]);
+    assert.deepEqual(broadcast, cuts);
+    const spread = n.range([whole]);
+    assert.equal(spread.length, 2);
+    let done = n.confirm(batch, 0, 1);
+    done = n.confirm(done, 2, 0);
+    const final = n.attribute(a, done).contributions;
+    const direct = n.attribute(a, n.examples([
+      { baseline: [0.2, 0.1], input: [2.3, -1.1], target: [1.8] },
+      { baseline: [-0.4, 0.5], input: [1.0, 1.4], target: n.forward(b, [1.0, 1.4]) },
+      { baseline: [0.3, -0.7], input: [-1.2, 0.8], target: [0.5] },
+    ], a)).contributions;
+    assert.deepEqual(final, direct);
+    assert.throws(() => n.plan(a, n.examples([{ input: [1, 1], candidates: [] }], a)), RangeError);
+    assert.throws(() => n.range([]), RangeError);
+    return { contributions: final, spread };
+  },
 };
 const id = process.argv[2];
 if (id && !Object.hasOwn(runs, id)) throw new RangeError('unknown workflow');
