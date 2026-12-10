@@ -211,6 +211,48 @@
       "paths": [
         "src/index.js"
       ]
+    },
+    {
+      "id": "reading",
+      "responsibility": "校验并规范校准读数",
+      "paths": [
+        "src/reading.js"
+      ]
+    },
+    {
+      "id": "arguments",
+      "responsibility": "解析接续接口调用形式",
+      "paths": [
+        "src/arguments.js"
+      ]
+    },
+    {
+      "id": "correspondence",
+      "responsibility": "由读数求通道对应集合",
+      "paths": [
+        "src/correspondence.js"
+      ]
+    },
+    {
+      "id": "candidates",
+      "responsibility": "判定缓存激活的可用预测",
+      "paths": [
+        "src/candidates.js"
+      ]
+    },
+    {
+      "id": "continuation",
+      "responsibility": "跨站接续缓存激活",
+      "paths": [
+        "src/continuation.js"
+      ]
+    },
+    {
+      "id": "loss-range",
+      "responsibility": "汇总可支持的批次损失范围",
+      "paths": [
+        "src/loss-range.js"
+      ]
     }
   ],
   "workflows": [
@@ -406,6 +448,48 @@
       "success": "对比对齐前后的屏障并产出中点模型",
       "failure": "输入架构或采样不匹配拒绝",
       "verification": "运行示例核对对比对齐前后的屏障并产出中点模型；输入架构或采样不匹配拒绝。"
+    },
+    {
+      "id": "continue",
+      "name": "跨站激活接续",
+      "entry": "node examples/workflows.js continue",
+      "api": "continueBatch",
+      "module_ids": [
+        "continuation",
+        "candidates",
+        "correspondence",
+        "reading",
+        "arguments",
+        "forward",
+        "network"
+      ],
+      "steps": [
+        "通过 continueBatch 接续缓存激活",
+        "核对结果：对应都给出相同预测时交付新版预测"
+      ],
+      "success": "对应都给出相同预测时交付新版预测",
+      "failure": "读数矛盾时明确拒绝",
+      "verification": "运行示例核对交付预测与新版前向一致；无法区分的请求保持待定；矛盾读数拒绝。"
+    },
+    {
+      "id": "bound",
+      "name": "批次损失范围",
+      "entry": "node examples/workflows.js bound",
+      "api": "lossRange",
+      "module_ids": [
+        "loss-range",
+        "correspondence",
+        "continuation",
+        "forward",
+        "network"
+      ],
+      "steps": [
+        "通过 lossRange 求批次平均平方损失范围",
+        "核对结果：给出证据支持的最紧范围"
+      ],
+      "success": "给出证据支持的最紧范围",
+      "failure": "读数矛盾或证据不一致时拒绝",
+      "verification": "运行示例核对范围与集中计算一致；分站汇总与集中一致；矛盾读数拒绝。"
     }
   ],
   "complexity": {
@@ -419,7 +503,10 @@
       "块坐标下降",
       "权重插值",
       "预测探针",
-      "端点连线屏障"
+      "端点连线屏障",
+      "校准读数约束",
+      "通道对应枚举",
+      "分站汇总"
     ]
   }
 }

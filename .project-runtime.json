@@ -47,6 +47,14 @@
     {
       "workflow_id": "merge",
       "command": "node examples/workflows.js merge"
+    },
+    {
+      "workflow_id": "continue",
+      "command": "node examples/workflows.js continue"
+    },
+    {
+      "workflow_id": "bound",
+      "command": "node examples/workflows.js bound"
     }
   ]
 }

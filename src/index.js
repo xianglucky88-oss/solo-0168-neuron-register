@@ -9,3 +9,9 @@ export { curve } from './curve.js';
 export { barrier } from './barrier.js';
 export { mergeStudy } from './merge.js';
 export { averageLoss } from './loss.js';
+export { calibrationReading, calibrationReadings } from './reading.js';
+export { channelEvidence, closeValue, renumber } from './correspondence.js';
+export { continueActivation, continueBatch } from './continuation.js';
+export {
+  lossSummary, combineLoss, lossRangeFromSummary, lossRange,
+} from './loss-range.js';

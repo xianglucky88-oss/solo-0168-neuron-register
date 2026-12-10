@@ -50,6 +50,24 @@
 
 `mergeStudy` 的示例命令是 `node examples/workflows.js merge`。对比对齐前后的屏障并产出中点模型。输入架构或采样不匹配拒绝。
 
+### 跨站激活接续
+
+`continueActivation` / `continueBatch` 的示例命令是 `node examples/workflows.js continue`。各站持有上一版网络某个隐藏层的激活缓存，原始输入与旧模型不可得；校准探针在两版上的实际读数陆续到达。
+
+- 调用形式：`(新模型, 隐藏层下标, 缓存, 读数, 选项)`，或 `(隐藏层之后的各层, 缓存, 读数, 选项)`。批量形式把单个缓存换成请求列表，请求可带 `id`。
+- 读数形如 `{ old, next }`（按各自通道编号的激活向量）或二元组；未观测通道可写 `null`。
+- 读数淘汰不相容的通道对照。若剩余对照对某请求给出同一预测，则该请求交付该新版预测；否则请求保持待定，返回去重后的候选预测，可在新读数到达后重算。
+- 同批请求共用一套对照；分站处理与集中处理结果一致。
+- 读数彼此矛盾（某通道无候选、不存在一一对应）时明确报错。
+
+### 批次损失范围
+
+`lossRange` 的示例命令是 `node examples/workflows.js bound`。在现有证据下给出整批平均平方损失的最紧范围：全批共用一个编号对照，范围取遍所有仍被支持的完整对照的最小与最大损失，不逐条混合对照。
+
+- `lossSummary` 在持有端按记录子集产出逐对照损失总计；`combineLoss` 合并同一证据的分站小计；`lossRangeFromSummary` 求范围。三者组合与集中调用 `lossRange` 完全一致。
+- 证据不同的小计不能合并；矛盾读数或证据过大而无法精确枚举时明确报错。
+- 原始校准读数、缓存、目标值与逐条预测留在持有端。
+
 ## 源码职责
 
 - `src/activation.js` 定义支持的激活。
@@ -81,4 +99,10 @@
 - `src/curve.js` 生成指定比例的损失测量。
 - `src/barrier.js` 相对端点连线测量损失屏障。
 - `src/merge.js` 比较重排前后的模型混合。
+- `src/reading.js` 校验并规范校准读数。
+- `src/arguments.js` 解析接续接口调用形式。
+- `src/correspondence.js` 由读数求通道对应集合。
+- `src/candidates.js` 判定缓存激活的可用预测。
+- `src/continuation.js` 跨站接续缓存激活。
+- `src/loss-range.js` 汇总可支持的批次损失范围。
 - `src/index.js` 暴露对外入口。

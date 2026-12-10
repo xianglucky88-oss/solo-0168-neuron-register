@@ -77,6 +77,50 @@ const runs = {
     assert.deepEqual(result.midpoint, a);
     return { barriers: result.barriers, gap: result.gap };
   },
+  continue() {
+    // Hidden activations cached on the previous version, in its channel order.
+    const prefix = n.network(2, [{ weights: a.layers[0].weights, bias: a.layers[0].bias, activation: 'relu' }]);
+    const caches = examples.map(row => n.forward(prefix, row.input));
+    // Calibration probes read on both versions; the true order is [1, 0].
+    const readings = caches.map((cache, i) => ({ old: cache, next: n.renumber(cache, [1, 0]), probe: i }));
+    // A probe that reads equal values on both channels cannot separate them.
+    const tie = { old: [1, 1], next: [1, 1], probe: 'tie' };
+    const partial = n.continueBatch(b, 0, caches.map((cache, i) => ({ id: i, cache })), [tie]);
+    const partialVerdict = n.continueActivation(b, 0, caches[0], [tie]);
+    assert.equal(partialVerdict.status, 'ambiguous');
+    assert(partialVerdict.alternatives.length >= 2);
+    assert.equal(partial.status, 'partial');
+    // Full readings pin the order and every prediction matches the new version.
+    const full = n.continueBatch(b, 0, caches.map((cache, i) => ({ id: i, cache })), [tie, ...readings]);
+    assert.equal(full.status, 'resolved');
+    full.delivered.forEach(({ id, prediction }) => assert.deepEqual(prediction, n.forward(b, examples[id].input)));
+    assert.equal(partial.delivered.length + partial.pending.length, 4);
+    // Contradictory readings are reported, not guessed.
+    assert.throws(() => n.continueActivation(b, 0, caches[0], [...readings, { old: [1, 2], next: [4, 3] }]), RangeError);
+    return { status: full.status, probes: readings.length, partial: partial.status };
+  },
+  bound() {
+    const prefix = n.network(2, [{ weights: a.layers[0].weights, bias: a.layers[0].bias, activation: 'relu' }]);
+    const records = examples.map(row => ({ cache: n.forward(prefix, row.input), target: row.target }));
+    const readings = records.map(({ cache }, i) => ({ old: cache, next: n.renumber(cache, [1, 0]), probe: i }));
+    // Batch loss must match the ordinary new-version average loss.
+    const range = n.lossRange(b, 0, records, readings);
+    assert.equal(range.min, range.max);
+    assert.equal(range.min, n.averageLoss(b, examples));
+    // Station totals recombine into exactly the centralized bound.
+    const half = Math.floor(records.length / 2);
+    const combined = n.lossRangeFromSummary(n.combineLoss([
+      n.lossSummary(b, 0, records.slice(0, half), readings),
+      n.lossSummary(b, 0, records.slice(half), readings),
+    ]));
+    assert.deepEqual(combined, range);
+    assert.throws(() => n.combineLoss([
+      n.lossSummary(b, 0, records.slice(0, half), readings),
+      n.lossSummary(b, 0, records.slice(half), []),
+    ]), RangeError);
+    assert.throws(() => n.lossRange(b, 0, [], readings), RangeError);
+    return range;
+  },
 };
 const id = process.argv[2];
 if (id && !Object.hasOwn(runs, id)) throw new RangeError('unknown workflow');
